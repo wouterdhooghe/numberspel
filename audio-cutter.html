@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio Fragment Cutter</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .player-section {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+    }
+
+    audio {
+      width: 100%;
+      margin-bottom: 15px;
+    }
+
+    .time-display {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 15px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #667eea;
+      font-family: 'Courier New', monospace;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #48bb78;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #f56565;
+      color: white;
+    }
+
+    .btn-info {
+      background: #4299e1;
+      color: white;
+    }
+
+    .form-section {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #333;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .time-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .fragments-section {
+      margin-bottom: 30px;
+    }
+
+    .fragments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fragment-item {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 4px solid #667eea;
+    }
+
+    .fragment-info {
+      flex: 1;
+    }
+
+    .fragment-name {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .fragment-times {
+      color: #666;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+    }
+
+    .fragment-duration {
+      color: #48bb78;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+
+    .fragment-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .export-section {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    .status-message {
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 15px;
+      display: none;
+    }
+
+    .status-message.success {
+      background: #c6f6d5;
+      color: #22543d;
+      display: block;
+    }
+
+    .status-message.error {
+      background: #fed7d7;
+      color: #742a2a;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎵 Audio Fragment Cutter</h1>
+    <p class="subtitle">Selecteer fragmenten uit je Numberblocks audio</p>
+
+    <!-- Player Section -->
+    <div class="player-section">
+      <h2>Audio Player</h2>
+      <audio id="audioPlayer" controls>
+        <source src="./assets/EVERY Numberblocks Song EVER.mp3" type="audio/mpeg">
+        Je browser ondersteunt geen audio.
+      </audio>
+
+      <div class="time-display">
+        <span>Huidige tijd:</span>
+        <span id="currentTime">00:00.000</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn-primary" onclick="setStartTime()">⏱️ Zet als Starttijd</button>
+        <button class="btn-secondary" onclick="setEndTime()">⏱️ Zet als Eindtijd</button>
+        <button class="btn-info" onclick="skipBackward()">⏪ -5s</button>
+        <button class="btn-info" onclick="skipForward()">⏩ +5s</button>
+      </div>
+    </div>
+
+    <!-- Form Section -->
+    <div class="form-section">
+      <h2>Nieuw Fragment Toevoegen</h2>
+
+      <div class="form-group">
+        <label for="fragmentName">Naam (wordt bestandsnaam)</label>
+        <input type="text" id="fragmentName" placeholder="bijv. numberblock-1-song">
+      </div>
+
+      <div class="time-inputs">
+        <div class="form-group">
+          <label for="startTime">Starttijd (seconden)</label>
+          <input type="number" id="startTime" step="0.01" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label for="endTime">Eindtijd (seconden)</label>
+          <input type="number" id="endTime" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="addFragment()">➕ Fragment Toevoegen</button>
+
+      <div id="statusMessage" class="status-message"></div>
+    </div>
+
+    <!-- Fragments List -->
+    <div class="fragments-section">
+      <h2>Fragmenten Lijst (<span id="fragmentCount">0</span>)</h2>
+      <div id="fragmentsList" class="fragments-list">
+        <div class="empty-state">
+          Nog geen fragmenten toegevoegd. Begin met het selecteren van een fragment!
+        </div>
+      </div>
+
+      <div class="export-section">
+        <button class="btn-secondary" onclick="generateScript()">📝 Genereer Uitknip Script</button>
+        <button class="btn-danger" onclick="clearAll()">🗑️ Alles Wissen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const audio = document.getElementById('audioPlayer');
+    const currentTimeDisplay = document.getElementById('currentTime');
+    const startTimeInput = document.getElementById('startTime');
+    const endTimeInput = document.getElementById('endTime');
+    const fragmentNameInput = document.getElementById('fragmentName');
+
+    // Load fragments from localStorage
+    let fragments = JSON.parse(localStorage.getItem('audioFragments') || '[]');
+
+    // Update time display
+    audio.addEventListener('timeupdate', () => {
+      const time = audio.currentTime;
+      currentTimeDisplay.textContent = formatTime(time);
+    });
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      const ms = Math.floor((seconds % 1) * 1000);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(ms).padStart(3, '0')}`;
+    }
+
+    function setStartTime() {
+      const time = audio.currentTime.toFixed(2);
+      startTimeInput.value = time;
+      showStatus(`Starttijd gezet: ${time}s`, 'success');
+    }
+
+    function setEndTime() {
+      const time = audio.currentTime.toFixed(2);
+      endTimeInput.value = time;
+      showStatus(`Eindtijd gezet: ${time}s`, 'success');
+    }
+
+    function skipBackward() {
+      audio.currentTime = Math.max(0, audio.currentTime - 5);
+    }
+
+    function skipForward() {
+      audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+    }
+
+    function addFragment() {
+      const name = fragmentNameInput.value.trim();
+      const start = parseFloat(startTimeInput.value);
+      const end = parseFloat(endTimeInput.value);
+
+      // Validation
+      if (!name) {
+        showStatus('Vul een naam in!', 'error');
+        return;
+      }
+      if (isNaN(start) || isNaN(end)) {
+        showStatus('Vul geldige tijden in!', 'error');
+        return;
+      }
+      if (end <= start) {
+        showStatus('Eindtijd moet na starttijd zijn!', 'error');
+        return;
+      }
+
+      // Add fragment
+      const fragment = {
+        id: Date.now(),
+        name: name,
+        start: start,
+        end: end,
+        duration: end - start
+      };
+
+      fragments.push(fragment);
+      saveFragments();
+      renderFragments();
+
+      // Clear form
+      fragmentNameInput.value = '';
+      startTimeInput.value = '';
+      endTimeInput.value = '';
+
+      showStatus(`Fragment "${name}" toegevoegd!`, 'success');
+    }
+
+    function deleteFragment(id) {
+      if (confirm('Weet je zeker dat je dit fragment wilt verwijderen?')) {
+        fragments = fragments.filter(f => f.id !== id);
+        saveFragments();
+        renderFragments();
+        showStatus('Fragment verwijderd', 'success');
+      }
+    }
+
+    function playFragment(start, end) {
+      audio.currentTime = start;
+      audio.play();
+
+      // Stop at end time
+      const checkTime = setInterval(() => {
+        if (audio.currentTime >= end) {
+          audio.pause();
+          clearInterval(checkTime);
+        }
+      }, 100);
+    }
+
+    function saveFragments() {
+      localStorage.setItem('audioFragments', JSON.stringify(fragments));
+    }
+
+    function renderFragments() {
+      const list = document.getElementById('fragmentsList');
+      const count = document.getElementById('fragmentCount');
+
+      count.textContent = fragments.length;
+
+      if (fragments.length === 0) {
+        list.innerHTML = '<div class="empty-state">Nog geen fragmenten toegevoegd. Begin met het selecteren van een fragment!</div>';
+        return;
+      }
+
+      list.innerHTML = fragments.map(f => `
+        <div class="fragment-item">
+          <div class="fragment-info">
+            <div class="fragment-name">${escapeHtml(f.name)}</div>
+            <div class="fragment-times">
+              ${f.start.toFixed(2)}s → ${f.end.toFixed(2)}s
+              <span class="fragment-duration">(${f.duration.toFixed(2)}s)</span>
+            </div>
+          </div>
+          <div class="fragment-actions">
+            <button class="btn-info btn-small" onclick="playFragment(${f.start}, ${f.end})">▶️ Afspelen</button>
+            <button class="btn-danger btn-small" onclick="deleteFragment(${f.id})">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function generateScript() {
+      if (fragments.length === 0) {
+        showStatus('Geen fragmenten om uit te knippen!', 'error');
+        return;
+      }
+
+      const inputFile = 'assets/EVERY Numberblocks Song EVER.mp3';
+      const outputDir = 'assets';
+
+      let script = '#!/bin/bash\n\n';
+      script += '# Audio Fragment Extraction Script\n';
+      script += '# Gegenereerd op: ' + new Date().toLocaleString('nl-NL') + '\n\n';
+      script += '# Voer dit script uit vanuit de numberspel directory!\n\n';
+      script += 'INPUT="' + inputFile + '"\n';
+      script += 'OUTPUT_DIR="' + outputDir + '"\n\n';
+      script += '# Check of input bestand bestaat\n';
+      script += 'if [ ! -f "$INPUT" ]; then\n';
+      script += '  echo "Error: Kan $INPUT niet vinden!"\n';
+      script += '  echo "Zorg dat je dit script uitvoert vanuit de numberspel directory"\n';
+      script += '  exit 1\n';
+      script += 'fi\n\n';
+      script += 'echo "Starting audio extraction..."\n';
+      script += 'echo "Input: $INPUT"\n';
+      script += 'echo "Output directory: $OUTPUT_DIR"\n';
+      script += 'echo ""\n\n';
+
+      fragments.forEach((f, index) => {
+        const outputFile = `\${OUTPUT_DIR}/${sanitizeFilename(f.name)}.mp3`;
+        const duration = f.duration.toFixed(2);
+        const start = f.start.toFixed(2);
+
+        script += `# Fragment ${index + 1}: ${f.name}\n`;
+        script += `echo "[${index + 1}/${fragments.length}] Extracting: ${f.name}..."\n`;
+        script += `ffmpeg -i "\${INPUT}" -ss ${start} -t ${duration} -acodec copy "${outputFile}" -y 2>&1 | grep -v "^frame="\n`;
+        script += 'if [ $? -eq 0 ]; then\n';
+        script += `  echo "✓ ${f.name} extracted successfully"\n`;
+        script += 'else\n';
+        script += `  echo "✗ Failed to extract ${f.name}"\n`;
+        script += 'fi\n';
+        script += 'echo ""\n\n';
+      });
+
+      script += 'echo ""\n';
+      script += 'echo "All fragments extracted!"\n';
+      script += 'echo "Output files are in: $OUTPUT_DIR/"\n';
+
+      // Download script
+      const blob = new Blob([script], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'extract-audio-fragments.sh';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showStatus('Script gedownload! Voer het uit met: bash extract-audio-fragments.sh', 'success');
+    }
+
+    function sanitizeFilename(name) {
+      return name.replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
+    }
+
+    function clearAll() {
+      if (confirm('Weet je zeker dat je ALLE fragmenten wilt verwijderen?')) {
+        fragments = [];
+        saveFragments();
+        renderFragments();
+        showStatus('Alle fragmenten verwijderd', 'success');
+      }
+    }
+
+    function showStatus(message, type) {
+      const statusEl = document.getElementById('statusMessage');
+      statusEl.textContent = message;
+      statusEl.className = `status-message ${type}`;
+
+      setTimeout(() => {
+        statusEl.className = 'status-message';
+      }, 5000);
+    }
+
+    // Initial render
+    renderFragments();
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+
+      if (e.key === ' ') {
+        e.preventDefault();
+        audio.paused ? audio.play() : audio.pause();
+      } else if (e.key === 'ArrowLeft') {
+        skipBackward();
+      } else if (e.key === 'ArrowRight') {
+        skipForward();
+      } else if (e.key === 's') {
+        setStartTime();
+      } else if (e.key === 'e') {
+        setEndTime();
+      }
+    });
+  </script>
+</body>
+</html>

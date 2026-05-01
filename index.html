@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Numberblocks Grid Spel</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/grid.css">
+  <link rel="stylesheet" href="css/toolbar.css">
+</head>
+<body>
+  <div id="app">
+    <div id="controls">
+      <button id="btn-clear" class="control-btn">🗑️ Wissen</button>
+      <h1>Numberblocks Grid</h1>
+      <button id="btn-toggle-coords" class="control-btn">📍 Coördinaten</button>
+      <button id="btn-fullscreen" class="control-btn">⛶ Fullscreen</button>
+    </div>
+
+    <div id="equation-panel">
+      <label for="equation-input">Equation (x,y) of (r,k):</label>
+      <input type="text" id="equation-input" placeholder="bijv: x + y = 5, r = k, x*x + y*y <= 25">
+      <button id="btn-apply-equation" class="control-btn">✓ Toepassen</button>
+      <button id="btn-clear-equation" class="control-btn">✗ Wissen</button>
+    </div>
+
+    <div id="challenge-panel">
+      <button id="challenge-mode-btn" class="challenge-btn">🎯 Start Challenge</button>
+      <div id="challenge-display" style="display: none;">
+        <div id="target-number">42</div>
+        <img id="target-image" src="" alt="Target number">
+        <button id="new-challenge-btn" class="challenge-btn secondary">🔄 New Challenge</button>
+      </div>
+    </div>
+
+    <div id="grid-container">
+      <div id="grid"></div>
+    </div>
+
+    <div id="bottom-toolbar">
+      <div id="numberblock-selector"></div>
+    </div>
+
+    <div id="right-toolbar">
+      <div id="size-selector"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/grid.js"></script>
+  <script src="js/toolbar.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
